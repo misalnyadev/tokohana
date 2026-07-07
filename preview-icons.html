@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Preview Ikon Kategori Custom - Toko Hana</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Gunakan Lucide UMD build, BUKAN module -->
+  <script src="https://unpkg.com/lucide@latest/dist/umd/lucide.js"></script>
+  <style>
+    body {
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+      background: linear-gradient(135deg, #703d92 0%, #2d1242 100%);
+      min-height: 100vh;
+      padding: 20px;
+    }
+    .icon-card {
+      background: white;
+      border-radius: 1rem;
+      padding: 1.25rem;
+      text-align: center;
+      transition: all 0.3s ease;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+    }
+    .icon-card:hover {
+      transform: translateY(-4px);
+      box-shadow: 0 12px 24px rgba(0,0,0,0.15);
+    }
+    .icon-name {
+      font-weight: 700;
+      color: #703d92;
+      margin-top: 0.5rem;
+      font-size: 0.8rem;
+    }
+    .icon-id {
+      color: #999;
+      font-size: 0.65rem;
+      margin-top: 0.2rem;
+      font-family: monospace;
+    }
+    .icon-box {
+      width: 64px;
+      height: 64px;
+      margin: 0 auto;
+    }
+  </style>
+</head>
+<body>
+  <div class="max-w-4xl mx-auto">
+    <h1 class="text-white text-2xl font-bold text-center mb-1">
+      🏪 Preview Ikon Kategori - Toko Hana
+    </h1>
+    <p class="text-white/80 text-center mb-6 text-sm">
+      Ikon custom dengan nuansa asli warung tradisional Indonesia
+    </p>
+
+    <div class="grid grid-cols-2 md:grid-cols-5 gap-3" id="grid"></div>
+
+    <div class="mt-6 bg-white/10 backdrop-blur rounded-2xl p-4 text-white text-xs">
+      <p class="font-bold mb-2">💡 Cara kerja:</p>
+      <ul class="space-y-1 list-disc list-inside opacity-90">
+        <li>File <code>js/category-icons.js</code> otomatis men-override ikon Lucide</li>
+        <li>Ikon lama diganti dengan versi custom warung tanpa edit kode aplikasi</li>
+        <li>11 ikon: Semua, Digital, Sembako, Minuman, Snack, Kosmetik, Makanan Instan, Bumbu Dapur, Rumah Tangga, Rokok, Lainnya</li>
+      </ul>
+    </div>
+  </div>
+
+  <!-- Custom icons -->
+  <script src="./js/category-icons.js"></script>
+
+  <script>
+    // Wait for icons to be injected
+    function tryRender() {
+      if (!window.lucide || !window.lucide.icons || !window.lucide.icons.Semua) {
+        setTimeout(tryRender, 100);
+        return;
+      }
+      renderIcons();
+    }
+    tryRender();
+
+    function renderIcons() {
+      const categories = [
+        'Semua', 'Sembako', 'Minuman', 'Snack', 'Kosmetik',
+        'MakananInstan', 'BumbuDapur', 'RumahTangga', 'Rokok', 'Digital', 'Lainnya'
+      ];
+      const grid = document.getElementById('grid');
+
+      categories.forEach(name => {
+        const iconNode = window.lucide.icons[name];
+        const card = document.createElement('div');
+        card.className = 'icon-card';
+
+        if (iconNode && Array.isArray(iconNode)) {
+          const box = document.createElement('div');
+          box.className = 'icon-box';
+          const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+          svg.setAttribute('viewBox', '0 0 28 28');
+          svg.setAttribute('width', '64');
+          svg.setAttribute('height', '64');
+          svg.style.display = 'block';
+
+          iconNode.forEach(node => {
+            const [tag, attrs] = node;
+            const el = document.createElementNS('http://www.w3.org/2000/svg', tag);
+            for (const [k, v] of Object.entries(attrs || {})) {
+              if (k === 'className') el.setAttribute('class', v);
+              else el.setAttribute(k, v);
+            }
+            svg.appendChild(el);
+          });
+
+          box.appendChild(svg);
+          card.appendChild(box);
+        } else {
+          card.innerHTML = '<div class="text-red-500 text-3xl">❌</div>';
+        }
+
+        const nameEl = document.createElement('div');
+        nameEl.className = 'icon-name';
+        nameEl.textContent = name;
+        card.appendChild(nameEl);
+
+        const idEl = document.createElement('div');
+        idEl.className = 'icon-id';
+        idEl.textContent = `icon: '${name}'`;
+        card.appendChild(idEl);
+
+        grid.appendChild(card);
+      });
+    }
+  </script>
+</body>
+</html>
